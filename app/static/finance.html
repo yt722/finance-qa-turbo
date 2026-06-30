@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财报研报分析 - 金融智能问答风控系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #1a5276 0%, #2c3e50 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+        }
+        .header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .header p { font-size: 1em; opacity: 0.9; }
+        .nav {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 20px;
+            margin: 0 10px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        .nav a:hover { background: rgba(255,255,255,0.25); }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transition: all 0.3s;
+        }
+        .tab-btn.active { background: white; color: #1a5276; }
+        .tab-btn:hover { background: rgba(255,255,255,0.3); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .panel-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .panel-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .panel-card h3 {
+            font-size: 1.1em;
+            color: #1a5276;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8f4f8;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+            color: #555;
+            font-weight: 500;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+            outline: none;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #1a5276;
+        }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #1a5276;
+            color: white;
+        }
+        .btn-primary:hover { background: #154360; }
+        .btn-secondary {
+            background: #f0f2f5;
+            color: #333;
+        }
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .upload-area:hover { border-color: #1a5276; color: #1a5276; }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .metric-item {
+            background: #f8f9fa;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .metric-item .label {
+            font-size: 0.8em;
+            color: #888;
+            margin-bottom: 4px;
+        }
+        .metric-item .value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #1a5276;
+        }
+        .metric-item .trend {
+            font-size: 0.75em;
+            margin-top: 4px;
+        }
+        .trend-up { color: #e74c3c; }
+        .trend-down { color: #27ae60; }
+
+        .dupont-box {
+            background: linear-gradient(135deg, #e8f4f8 0%, #f0f8ff 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 16px;
+        }
+        .dupont-formula {
+            text-align: center;
+            font-size: 1.2em;
+            color: #1a5276;
+            font-weight: bold;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+        }
+        .dupont-items {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .dupont-item {
+            background: white;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .dupont-item .name { font-size: 0.85em; color: #666; }
+        .dupont-item .value { font-size: 1.3em; font-weight: bold; color: #1a5276; margin: 6px 0; }
+        .dupont-item .desc { font-size: 0.8em; color: #888; }
+
+        .anomaly-list { margin-top: 12px; }
+        .anomaly-item {
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        .anomaly-high { background: #fdeaea; color: #c0392b; border-left: 3px solid #e74c3c; }
+        .anomaly-medium { background: #fef9e7; color: #b7950b; border-left: 3px solid #f1c40f; }
+
+        .report-list { margin-top: 12px; }
+        .report-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+        .report-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .report-card .title { font-weight: bold; color: #1a5276; margin-bottom: 6px; }
+        .report-card .meta { font-size: 0.85em; color: #888; margin-bottom: 8px; }
+        .report-card .rating {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .rating-buy { background: #fdeaea; color: #c0392b; }
+        .rating-hold { background: #fef9e7; color: #b7950b; }
+        .rating-sell { background: #eafaf1; color: #27ae60; }
+
+        .rating-chart {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+        }
+        .rating-bar {
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .summary-box {
+            background: #f0f8ff;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 0.95em;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        @media (max-width: 900px) {
+            .panel-grid { grid-template-columns: 1fr; }
+            .metric-grid { grid-template-columns: repeat(2, 1fr); }
+            .dupont-items { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>财报研报分析中心</h1>
+            <p>智能财报解析、财务比率分析、杜邦分析、研报评级追踪</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">首页</a>
+            <a href="/static/index.html">智能问答</a>
+            <a href="/static/finance.html">财报研报</a>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('financial')">财报分析</button>
+            <button class="tab-btn" onclick="switchTab('research')">研报分析</button>
+            <button class="tab-btn" onclick="switchTab('compare')">对比分析</button>
+        </div>
+
+        <!-- 财报分析 Tab -->
+        <div id="tab-financial" class="tab-content active">
+            <div class="panel-grid">
+                <div class="panel-card">
+                    <h3>财报数据录入</h3>
+                    <div class="form-group">
+                        <label>股票代码</label>
+                        <input type="text" id="fi-stock-code" placeholder="如：600519">
+                    </div>
+                    <div class="form-group">
+                        <label>报告期</label>
+                        <input type="text" id="fi-report-period" placeholder="如：2024Q3" value="2024Q3">
+                    </div>
+                    <div class="form-group">
+                        <label>利润表数据 (JSON)</label>
+                        <textarea id="fi-income" placeholder='{"revenue": 1000, "net_profit": 200, ...}'>{"revenue": 1200.5, "cost_of_revenue": 600.2, "operating_expenses": 150.3, "net_profit": 280.6, "eps_basic": 2.35, "stock_name": "贵州茅台"}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>资产负债表数据 (JSON)</label>
+                        <textarea id="fi-balance" placeholder='{"total_assets": 5000, ...}'>{"total_assets": 2500.8, "total_liabilities": 800.3, "total_equity": 1700.5, "current_assets": 1200.1, "current_liabilities": 500.2, "inventory": 300.5, "accounts_receivable": 150.3, "share_capital": 100.0}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>现金流量表数据 (JSON)</label>
+                        <textarea id="fi-cashflow" placeholder='{"net_cash_operating": 300, ...}'>{"net_cash_operating": 320.5, "net_cash_investing": -120.3, "net_cash_financing": -80.2, "capex": 100.0}</textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="analyzeFinancialReport()">分析财报</button>
+                </div>
+
+                <div class="panel-card" id="fi-result-panel" style="display:none;">
+                    <h3>分析结果</h3>
+                    <div id="fi-summary" class="summary-box"></div>
+                    <h3 style="margin-top:20px;">财务比率指标</h3>
+                    <div id="fi-ratios" class="metric-grid"></div>
+
+                    <h3 style="margin-top:20px;">杜邦分析</h3>
+                    <div id="fi-dupont" class="dupont-box"></div>
+
+                    <h3 style="margin-top:20px;">趋势分析</h3>
+                    <div id="fi-trend"></div>
+
+                    <h3 style="margin-top:20px;">异常检测</h3>
+                    <div id="fi-anomalies" class="anomaly-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 研报分析 Tab -->
+        <div id="tab-research" class="tab-content">
+            <div class="panel-grid">
+                <div class="panel-card">
+                    <h3>研报上传</h3>
+                    <div class="upload-area" onclick="document.getElementById('research-file').click()">
+                        + 点击上传研报（支持 txt/pdf/docx）
+                        <input type="file" id="research-file" style="display:none" accept=".txt,.pdf,.docx">
+                    </div>
+                    <div class="form-group" style="margin-top:16px;">
+                        <label>股票代码（可选）</label>
+                        <input type="text" id="rs-stock-code" placeholder="如：600519">
+                    </div>
+                    <button class="btn btn-primary" onclick="uploadResearchReport()">上传并解析</button>
+
+                    <h3 style="margin-top:24px;">研报查询</h3>
+                    <div class="form-group">
+                        <label>股票代码</label>
+                        <input type="text" id="rs-query-code" placeholder="如：600519">
+                    </div>
+                    <button class="btn btn-secondary" onclick="listResearchReports()">查询研报</button>
+                    <button class="btn btn-primary" onclick="analyzeRatings()">评级分析</button>
+                </div>
+
+                <div class="panel-card">
+                    <h3>研报列表</h3>
+                    <div id="rs-report-list" class="report-list">
+                        <p style="color:#999;text-align:center;padding:40px 0;">暂无研报数据</p>
+                    </div>
+                </div>
+
+                <div class="panel-card full-width" id="rs-rating-panel" style="display:none;">
+                    <h3>评级分布与一致性预期</h3>
+                    <div id="rs-rating-chart"></div>
+                    <div id="rs-consensus" class="summary-box" style="margin-top:12px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 对比分析 Tab -->
+        <div id="tab-compare" class="tab-content">
+            <div class="panel-grid">
+                <div class="panel-card">
+                    <h3>公司对比</h3>
+                    <div class="form-group">
+                        <label>股票代码列表（逗号分隔）</label>
+                        <input type="text" id="cp-codes" placeholder="如：600519,000858,000568" value="600519,000858">
+                    </div>
+                    <div class="form-group">
+                        <label>报告期</label>
+                        <input type="text" id="cp-period" placeholder="如：2024Q3" value="2024Q3">
+                    </div>
+                    <button class="btn btn-primary" onclick="compareCompanies()">对比分析</button>
+                </div>
+
+                <div class="panel-card full-width" id="cp-result-panel" style="display:none;">
+                    <h3>对比结果</h3>
+                    <div id="cp-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/v1';
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // ==================== 财报分析 ====================
+        async function analyzeFinancialReport() {
+            const stockCode = document.getElementById('fi-stock-code').value;
+            const period = document.getElementById('fi-report-period').value;
+            if (!stockCode || !period) {
+                alert('请输入股票代码和报告期');
+                return;
+            }
+
+            try {
+                const income = JSON.parse(document.getElementById('fi-income').value || '{}');
+                const balance = JSON.parse(document.getElementById('fi-balance').value || '{}');
+                const cashflow = JSON.parse(document.getElementById('fi-cashflow').value || '{}');
+
+                const response = await fetch(`${API_BASE}/finance/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        stock_code: stockCode,
+                        report_period: period,
+                        income_statement: income,
+                        balance_sheet: balance,
+                        cashflow_statement: cashflow,
+                    })
+                });
+
+                const data = await response.json();
+                if (data.code === 200) {
+                    renderFinancialResult(data.data);
+                } else {
+                    alert('分析失败：' + data.message);
+                }
+            } catch (e) {
+                alert('请求失败：' + e.message);
+            }
+        }
+
+        function renderFinancialResult(result) {
+            document.getElementById('fi-result-panel').style.display = 'block';
+
+            // 摘要
+            document.getElementById('fi-summary').innerText = result.summary || '暂无摘要';
+
+            // 财务比率
+            const ratios = result.financial_ratios || {};
+            document.getElementById('fi-ratios').innerHTML = `
+                <div class="metric-item"><div class="label">ROE</div><div class="value">${ratios.roe || 0}%</div></div>
+                <div class="metric-item"><div class="label">ROA</div><div class="value">${ratios.roa || 0}%</div></div>
+                <div class="metric-item"><div class="label">毛利率</div><div class="value">${ratios.gross_margin || 0}%</div></div>
+                <div class="metric-item"><div class="label">净利率</div><div class="value">${ratios.net_margin || 0}%</div></div>
+                <div class="metric-item"><div class="label">资产负债率</div><div class="value">${ratios.debt_ratio || 0}%</div></div>
+                <div class="metric-item"><div class="label">流动比率</div><div class="value">${ratios.current_ratio || 0}</div></div>
+                <div class="metric-item"><div class="label">速动比率</div><div class="value">${ratios.quick_ratio || 0}</div></div>
+                <div class="metric-item"><div class="label">EPS</div><div class="value">${ratios.eps || 0}</div></div>
+                <div class="metric-item"><div class="label">BPS</div><div class="value">${ratios.bps || 0}</div></div>
+            `;
+
+            // 杜邦分析
+            const dupont = result.dupont_analysis || {};
+            document.getElementById('fi-dupont').innerHTML = `
+                <div class="dupont-formula">ROE = ${dupont.net_margin || 0}% x ${dupont.asset_turnover || 0} x ${dupont.equity_multiplier || 0} = ${dupont.roe || 0}%</div>
+                <div class="dupont-items">
+                    <div class="dupont-item">
+                        <div class="name">销售净利率</div>
+                        <div class="value">${dupont.net_margin || 0}%</div>
+                        <div class="desc">盈利能力</div>
+                    </div>
+                    <div class="dupont-item">
+                        <div class="name">总资产周转率</div>
+                        <div class="value">${dupont.asset_turnover || 0}</div>
+                        <div class="desc">运营效率</div>
+                    </div>
+                    <div class="dupont-item">
+                        <div class="name">权益乘数</div>
+                        <div class="value">${dupont.equity_multiplier || 0}</div>
+                        <div class="desc">财务杠杆</div>
+                    </div>
+                </div>
+                <div style="margin-top:12px;font-size:0.9em;color:#666;">${dupont.interpretation || ''}</div>
+            `;
+
+            // 趋势分析
+            const trend = result.trend_analysis || {};
+            document.getElementById('fi-trend').innerHTML = `
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="label">收入趋势</div>
+                        <div class="value">${trend.revenue_trend?.assessment || '-'}</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="label">利润趋势</div>
+                        <div class="value">${trend.profit_trend?.assessment || '-'}</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="label">现金流</div>
+                        <div class="value">${trend.cashflow_trend?.assessment || '-'}</div>
+                    </div>
+                </div>
+            `;
+
+            // 异常检测
+            const anomalies = result.anomalies || [];
+            if (anomalies.length === 0) {
+                document.getElementById('fi-anomalies').innerHTML = '<div class="anomaly-item" style="background:#eafaf1;color:#27ae60;border-color:#2ecc71;">未发现财务异常</div>';
+            } else {
+                document.getElementById('fi-anomalies').innerHTML = anomalies.map(a =>
+                    `<div class="anomaly-item anomaly-${a.severity}">${a.description}</div>`
+                ).join('');
+            }
+        }
+
+        // ==================== 研报分析 ====================
+        async function uploadResearchReport() {
+            const fileInput = document.getElementById('research-file');
+            const stockCode = document.getElementById('rs-stock-code').value;
+            if (!fileInput.files.length) {
+                alert('请选择研报文件');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            if (stockCode) formData.append('stock_code', stockCode);
+
+            try {
+                const response = await fetch(`${API_BASE}/finance/research/upload`, {
+                    method: 'POST',
+                    body: formData,
+                });
+                const data = await response.json();
+                if (data.code === 200) {
+                    alert('研报上传成功！ID: ' + data.data.report_id);
+                    listResearchReports();
+                } else {
+                    alert('上传失败：' + data.message);
+                }
+            } catch (e) {
+                alert('请求失败：' + e.message);
+            }
+        }
+
+        async function listResearchReports() {
+            const stockCode = document.getElementById('rs-query-code').value;
+            try {
+                const url = stockCode ? `${API_BASE}/finance/research/list?stock_code=${stockCode}` : `${API_BASE}/finance/research/list`;
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.code === 200) {
+                    const reports = data.data || [];
+                    if (reports.length === 0) {
+                        document.getElementById('rs-report-list').innerHTML = '<p style="color:#999;text-align:center;padding:40px 0;">暂无研报数据</p>';
+                        return;
+                    }
+                    document.getElementById('rs-report-list').innerHTML = reports.map(r => `
+                        <div class="report-card">
+                            <div class="title">${r.title || '未命名研报'}</div>
+                            <div class="meta">${r.stock_code || ''} ${r.stock_name || ''} | ${r.institution || ''} | ${r.analyst || ''} | ${r.publish_date || ''}</div>
+                            <span class="rating rating-${r.rating === '买入' || r.rating === '强烈推荐' ? 'buy' : r.rating === '增持' || r.rating === '中性' ? 'hold' : 'sell'}">${r.rating || '未评级'}</span>
+                            ${r.target_price ? `<span style="margin-left:10px;color:#1a5276;font-weight:bold;">目标价: ${r.target_price}元</span>` : ''}
+                            ${r.upside_downside ? `<span style="margin-left:10px;color:${r.upside_downside > 0 ? '#e74c3c' : '#27ae60'};">${r.upside_downside > 0 ? '+' : ''}${r.upside_downside}%</span>` : ''}
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                alert('请求失败：' + e.message);
+            }
+        }
+
+        async function analyzeRatings() {
+            const stockCode = document.getElementById('rs-query-code').value;
+            if (!stockCode) {
+                alert('请输入股票代码');
+                return;
+            }
+            try {
+                const response = await fetch(`${API_BASE}/finance/research/ratings/${stockCode}`);
+                const data = await response.json();
+                if (data.code === 200) {
+                    const result = data.data;
+                    document.getElementById('rs-rating-panel').style.display = 'block';
+
+                    const dist = result.rating_distribution || {};
+                    const total = result.total_reports || 0;
+                    let chartHtml = '<div style="margin-bottom:12px;font-weight:bold;">评级分布（共' + total + '篇研报）</div>';
+                    for (const [rating, count] of Object.entries(dist)) {
+                        const pct = total > 0 ? (count / total * 100).toFixed(1) : 0;
+                        chartHtml += `<div class="rating-chart">
+                            <span style="width:80px;font-size:0.85em;">${rating}</span>
+                            <div class="rating-bar" style="width:${pct}%;background:#1a5276;">${count}</div>
+                            <span style="font-size:0.85em;color:#888;">${pct}%</span>
+                        </div>`;
+                    }
+                    document.getElementById('rs-rating-chart').innerHTML = chartHtml;
+                    document.getElementById('rs-consensus').innerText = result.consensus || '暂无一致性预期';
+                }
+            } catch (e) {
+                alert('请求失败：' + e.message);
+            }
+        }
+
+        // ==================== 对比分析 ====================
+        async function compareCompanies() {
+            const codes = document.getElementById('cp-codes').value.split(',').map(s => s.trim());
+            const period = document.getElementById('cp-period').value;
+            if (codes.length < 2) {
+                alert('请至少输入两个股票代码');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/finance/compare`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ stock_codes: codes, report_period: period })
+                });
+                const data = await response.json();
+                if (data.code === 200) {
+                    renderCompareResult(data.data);
+                }
+            } catch (e) {
+                alert('请求失败：' + e.message);
+            }
+        }
+
+        function renderCompareResult(result) {
+            document.getElementById('cp-result-panel').style.display = 'block';
+            const comparisons = result.comparison || [];
+            if (comparisons.length === 0) {
+                document.getElementById('cp-results').innerHTML = '<p style="color:#999;">暂无对比数据</p>';
+                return;
+            }
+
+            let html = '<table style="width:100%;border-collapse:collapse;">';
+            html += '<tr style="background:#f0f2f5;"><th style="padding:12px;text-align:left;">股票代码</th><th>ROE</th><th>净利率</th><th>营收</th><th>资产负债率</th></tr>';
+            comparisons.forEach(c => {
+                html += `<tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:12px;font-weight:bold;">${c.stock_code}</td>
+                    <td style="padding:12px;text-align:center;">${c.roe?.toFixed(2) || 0}%</td>
+                    <td style="padding:12px;text-align:center;">${c.net_margin?.toFixed(2) || 0}%</td>
+                    <td style="padding:12px;text-align:center;">${c.revenue?.toFixed(2) || 0}</td>
+                    <td style="padding:12px;text-align:center;">${c.debt_ratio?.toFixed(2) || 0}%</td>
+                </tr>`;
+            });
+            html += '</table>';
+
+            // 排名
+            const ranking = result.ranking || {};
+            if (ranking.by_roe) {
+                html += '<h3 style="margin-top:20px;">ROE排名</h3><ol>';
+                ranking.by_roe.forEach(r => {
+                    html += `<li style="padding:6px 0;">${r.stock_code}: ${r.roe?.toFixed(2) || 0}%</li>`;
+                });
+                html += '</ol>';
+            }
+
+            document.getElementById('cp-results').innerHTML = html;
+        }
+    </script>
+</body>
+</html>

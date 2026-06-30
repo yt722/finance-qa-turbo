@@ -1,0 +1,35 @@
+# config/config.yaml
+# 模型配置
+model:
+  expert_model_dir: "./data/expert_models/"  # 你的领域专家模型存放路径
+  decision_model_path: "./data/decision_model/decision_model.pth"  # 决策模型路径
+  model_timeout: 30  # 模型调用超时时间（秒）
+
+# 专家配置
+expert:
+  domains: ["金融", "医疗", "教育"]  # 支持的领域
+  experts_per_domain: 3  # 每个领域专家数量
+  domain_match_threshold: 0.5  # 领域匹配阈值
+
+# 讨论配置
+discussion:
+  max_round: 5  # 最大讨论轮数
+  min_speech_count: 3  # 最小发言数（讨论充分判断）
+
+# 存储配置
+storage:
+  redis:
+    host: "localhost"
+    port: 6379
+    db: 0
+  mysql:
+    host: "localhost"
+    port: 3306
+    user: "root"
+    password: "你的MySQL密码"  # 后续替换为你真实的MySQL密码
+    db: "multi_agent_qa"
+
+# 日志配置
+log:
+  level: "INFO"
+  path: "./logs/"

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>多智能体专家协作问答系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #f5f7fa;
+            padding: 30px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .title {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        .input-box {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: none;
+            margin-bottom: 12px;
+        }
+        .submit-btn {
+            width: 100%;
+            height: 48px;
+            background: #2d8cf0;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .submit-btn:hover {
+            background: #1b7acc;
+        }
+        .answer-area {
+            margin-top: 24px;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+        .domain-tag {
+            display: inline-block;
+            background: #e6f7ff;
+            color: #1890ff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-bottom: 10px;
+            margin-right: 6px;
+        }
+        .expert-item {
+            background: #fafafa;
+            padding: 12px 14px;
+            border-left: 4px solid #2d8cf0;
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+        .decision-box {
+            background: #eafff5;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 16px;
+            border-left: 4px solid #00c48c;
+            line-height: 2;
+            font-size: 15px;
+        }
+        .domain-section {
+            margin-bottom: 20px;
+        }
+        .domain-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: #2d8cf0;
+            margin-bottom: 10px;
+        }
+
+        /* 动态三点动画 */
+        .dot-animate::after {
+            content: ".";
+            animation: ellipsis 1.5s infinite steps(3, end);
+            display: inline-block;
+        }
+        @keyframes ellipsis {
+            0%   { content: "."; }
+            33%  { content: ".."; }
+            66%  { content: "..."; }
+            100% { content: "."; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">基于多智能体的专家协作问答系统</div>
+
+        <textarea class="input-box" id="question" placeholder="请输入问题……"></textarea>
+        <button class="submit-btn" id="submitBtn" onclick="ask()">开始咨询</button>
+
+        <div class="answer-area" id="result" style="display:none;">
+            <div id="domains"></div>
+            <div id="answers"></div>
+            <div class="decision-box" id="decision"></div>
+        </div>
+    </div>
+
+    <script>
+        async function ask() {
+            let question = document.getElementById("question").value.trim();
+            if (!question) return alert("请输入问题");
+
+            let btn = document.getElementById("submitBtn");
+            btn.disabled = true;
+            // 改成：文字 + 动画 span，不要写死三点
+            btn.innerHTML = '正在思考中<span class="dot-animate"></span>';
+
+            let res = await fetch("http://localhost:8001/api/discuss", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question: question })
+            });
+
+            let data = await res.json();
+            console.log(data);
+
+            document.getElementById("result").style.display = "block";
+
+            // 多领域标签展示
+            let domainHtml = "";
+            if (data.recognized_domains && data.recognized_domains.length > 0) {
+                data.recognized_domains.forEach(d => {
+                    domainHtml += `<span class="domain-tag">${d}</span>`;
+                });
+            }
+            document.getElementById("domains").innerHTML = domainHtml;
+
+            // 多领域专家回答
+            let answersHTML = "";
+            if (data.multi_results && data.multi_results.length > 0) {
+                data.multi_results.forEach(section => {
+                    answersHTML += `
+                        <div class="domain-section">
+                            <div class="domain-title">—— ${section.domain} 领域专家 ——</div>
+                    `;
+                    section.answers.forEach(item => {
+                        answersHTML += `
+                        <div class="expert-item">
+                            <strong>【${item.expert}】</strong><br>${item.text}
+                        </div>
+                        `;
+                    });
+                    answersHTML += `</div>`;
+                });
+            } else {
+                // 兼容旧单领域
+                data.answers.forEach(item => {
+                    answersHTML += `
+                    <div class="expert-item">
+                        <strong>【${item.expert}】</strong><br>${item.text}
+                    </div>
+                    `;
+                });
+            }
+
+            document.getElementById("answers").innerHTML = answersHTML;
+
+            // 最终结论
+            let final = data.final_decision
+                .replace(/此外，/g, "<br><br>此外，")
+                .replace(/同时，/g, "<br><br>同时，")
+                .replace(/其次，/g, "<br><br>其次，")
+                .replace(/============/g, "<br>============<br>");
+
+            document.getElementById("decision").innerHTML =
+                `<strong>💡 决策专家综合结论：</strong><br>${final}`;
+
+            btn.disabled = false;
+            btn.innerText = "开始咨询";
+        }
+    </script>
+</body>
+</html>
